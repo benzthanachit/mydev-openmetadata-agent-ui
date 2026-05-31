@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenMetadata AI Data Discovery Console</title>
+  <!-- Premium Modern Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="modern-dashboard">
+
+  <!-- Main Top Navigation HUD Header -->
+  <header class="hud-header">
+    <div class="header-logo">
+      <span class="pulse-dot"></span>
+      <span class="logo-text">ANTIGRAVITY // METADATA CO-PILOT</span>
+    </div>
+    <div class="telemetry-bar">
+      <div class="stat-box"><span class="label">CPU LOAD:</span> <span class="val" id="sys-load">0.00%</span></div>
+      <div class="stat-box"><span class="label">OPENMETADATA HOST:</span> <span class="val" id="connection-status">DISCONNECTED</span></div>
+      <div class="stat-box sound-control" id="sound-toggle">
+        <span class="label">CHIMES:</span> <span class="val text-orange">OFF</span>
+      </div>
+      <div class="stat-box settings-trigger" id="settings-btn">
+        <span class="label">⚙️ SETTINGS</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Dashboard Grid -->
+  <main class="console-grid">
+    
+    <!-- Left Column: Tabs Panel (Topology Map vs AI Co-Pilot) -->
+    <section class="panel visualizer-panel">
+      <div class="panel-header">
+        <div class="panel-tabs">
+          <button class="panel-tab-btn active" id="tab-map">📡 DATA SYSTEM LINEAGE</button>
+          <button class="panel-tab-btn" id="tab-ai">🤖 AI CO-PILOT RECOMMEND</button>
+        </div>
+        <div class="panel-controls">
+          <span class="status-badge" id="workspace-status">IDLE</span>
+        </div>
+      </div>
+
+      <!-- Tab Content 1: Modern System Topology Map -->
+      <div class="panel-content map-wrapper" id="content-map">
+        <div class="map-grid" id="map-grid">
+          <!-- 4 Modern Nodes -->
+          <div class="workstation" id="station-ingest" style="grid-row: 1 / 3; grid-column: 1 / 3;">
+            <div class="station-icon">📥</div>
+            <div class="station-name">Ingestion Deck</div>
+            <div class="station-data">API / S3 Files</div>
+          </div>
+          <div class="workstation" id="station-transform" style="grid-row: 1 / 3; grid-column: 4 / 6;">
+            <div class="station-icon">⚙️</div>
+            <div class="station-name">Processing Engine</div>
+            <div class="station-data">Spark / dbt Jobs</div>
+          </div>
+          <div class="workstation" id="station-validate" style="grid-row: 4 / 6; grid-column: 1 / 3;">
+            <div class="station-icon">🛡️</div>
+            <div class="station-name">DQ Validator</div>
+            <div class="station-data">Schema Inspections</div>
+          </div>
+          <div class="workstation" id="station-catalog" style="grid-row: 4 / 6; grid-column: 4 / 6;">
+            <div class="station-icon">🗂️</div>
+            <div class="station-name">OpenMetadata Catalog</div>
+            <div class="station-data">Active Schema Sync</div>
+          </div>
+
+          <!-- Dynamic Modern Topology Agent Nodes Layer -->
+          <div class="agent-layer" id="agent-layer">
+            <div class="pixel-agent" id="agent-extractor">
+              <div class="agent-sprite"><div class="node-ring">📡</div></div>
+              <div class="agent-tag">INGESTION AGENT</div>
+              <div class="speech-bubble" id="speech-extractor">Active</div>
+            </div>
+            <div class="pixel-agent" id="agent-transformer">
+              <div class="agent-sprite"><div class="node-ring">⚙️</div></div>
+              <div class="agent-tag">TRANSFORM AGENT</div>
+              <div class="speech-bubble" id="speech-transformer">Active</div>
+            </div>
+            <div class="pixel-agent" id="agent-validator">
+              <div class="agent-sprite"><div class="node-ring">🛡️</div></div>
+              <div class="agent-tag">QUALITY AGENT</div>
+              <div class="speech-bubble" id="speech-validator">Active</div>
+            </div>
+            <div class="pixel-agent" id="agent-cataloger">
+              <div class="agent-sprite"><div class="node-ring">🗂️</div></div>
+              <div class="agent-tag">CATALOGER AGENT</div>
+              <div class="speech-bubble" id="speech-cataloger">Active</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Tab Content 2: AI Data Discovery Co-pilot Panel -->
+      <div class="panel-content ai-wrapper hide" id="content-ai">
+        <div class="ai-copilot-container">
+          <div class="ai-prompt-group">
+            <label for="ai-prompt-input">ASK METADATA DISCOVERY CO-PILOT (NATURAL LANGUAGE)</label>
+            <div class="ai-input-wrapper">
+              <input type="text" id="ai-prompt-input" placeholder="e.g., Find inventory columns and show me how to join them with product tables...">
+              <button id="ai-submit-btn" class="btn-success">ASK CO-PILOT [F2]</button>
+            </div>
+          </div>
+          
+          <div class="ai-response-box-wrapper">
+            <label>INTELLIGENT RELATIONSHIPS & SQL COMPILATION</label>
+            <div class="ai-response-monitor" id="ai-response-monitor">
+              <div class="ai-placeholder-text">
+                <span class="status-indicator-light green pulse-slow"></span>
+                <h3>AI Co-Pilot Standby</h3>
+                <p>Enter a natural language schema discovery query above. The system will rank candidate assets, map columns (Primary/Foreign Keys), and compile correct SQL JOIN statements instantly.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Command HUD, Catalog Explorer, Details Panel -->
+    <section class="panel command-panel">
+      <div class="panel-header">
+        <h2>🛠️ CATALOG COMMAND HUD</h2>
+      </div>
+      <div class="panel-content controls-content">
+        <!-- Search controls -->
+        <div class="control-row">
+          <div class="input-group search-bar-container">
+            <label for="search-input">SEARCH OPENMETADATA DATABASE SCHEMAS</label>
+            <div class="search-input-wrapper">
+              <input type="text" id="search-input" placeholder="e.g., mod_prod, database schema name, column fields..." value="mod_prod">
+              <button id="search-btn" class="btn-primary">SEARCH [F1]</button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Multi-Index Filter Checkboxes & Page Sizes -->
+        <div class="control-row filters-row">
+          <div class="filter-group">
+            <span class="filter-title">CRAWL TARGETS:</span>
+            <label class="filter-chk"><input type="checkbox" id="chk-tables" checked> Tables</label>
+            <label class="filter-chk"><input type="checkbox" id="chk-topics"> Topics</label>
+            <label class="filter-chk"><input type="checkbox" id="chk-dashboards"> Dashboards</label>
+            <label class="filter-chk"><input type="checkbox" id="chk-pipelines"> Pipelines</label>
+          </div>
+          <div class="size-group">
+            <label for="limit-select">LIMIT:</label>
+            <select id="limit-select">
+              <option value="10" selected>10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Real-Time Catalog Results Grid -->
+        <div class="results-container">
+          <div class="results-header-row">
+            <label>CATALOGED DATASETS FOUND (<span id="results-count">0</span>)</label>
+            <div class="pagination-controls">
+              <button id="btn-prev" class="btn-sm" disabled>&lt;&lt; PREV</button>
+              <span id="page-num">PAGE 1</span>
+              <button id="btn-next" class="btn-sm" disabled>NEXT &gt;&gt;</button>
+            </div>
+          </div>
+          <div class="results-table-wrapper">
+            <table class="retro-table" id="results-table">
+              <thead>
+                <tr>
+                  <th>NAME</th>
+                  <th>SERVICE</th>
+                  <th>TYPE</th>
+                  <th>COLUMNS</th>
+                </tr>
+              </thead>
+              <tbody id="results-tbody">
+                <tr>
+                  <td colspan="4" class="text-center text-dim">No datasets fetched yet. Trigger standard search.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Selected Table Column Detail Panel -->
+        <div class="detail-container hide" id="detail-container">
+          <!-- Horizontal Resize Handle -->
+          <div class="resize-handle" id="detail-resize-handle"></div>
+
+          <div class="detail-header-row">
+            <div class="detail-header-left">
+              <h3 id="selected-table-name">TABLE: users</h3>
+              <span class="tag-type" id="selected-table-service">BigQuery</span>
+            </div>
+            <div class="detail-header-right">
+              <button id="btn-show-code" class="btn-sm text-cyan">💻 GENERATE SDK CODE</button>
+              <button id="btn-maximize-detail" class="btn-sm">⤢ EXPAND VIEW</button>
+            </div>
+          </div>
+          <!-- Detail Panel Sub-Tabs Navigation -->
+          <div class="detail-tabs">
+            <button class="detail-tab-btn active" id="detail-tab-columns">📋 COLUMNS SCHEMA</button>
+            <button class="detail-tab-btn" id="detail-tab-drift">📊 SCHEMA DRIFT</button>
+            <button class="detail-tab-btn" id="detail-tab-freshness">🟢 FRESHNESS & SLA</button>
+          </div>
+
+          <!-- Tab Panel 1: Columns List (with live search/filter) -->
+          <div class="detail-sub-panel" id="panel-columns">
+            <div class="filter-columns-row">
+              <input type="text" id="column-filter-input" placeholder="🔍 FILTER COLUMNS: Type column name, datatype, tags...">
+            </div>
+            <div class="columns-table-wrapper" id="columns-table-wrapper">
+              <table class="retro-table columns-table">
+                <thead>
+                  <tr>
+                    <th>COLUMN</th>
+                    <th>TYPE</th>
+                    <th>TAGS</th>
+                    <th>DATA GOVERNANCE STATUS</th>
+                  </tr>
+                </thead>
+                <tbody id="columns-tbody">
+                  <!-- Columns populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tab Panel 2: Schema Version Drift Timeline -->
+          <div class="detail-sub-panel hide" id="panel-drift">
+            <div class="drift-timeline-wrapper">
+              <div class="drift-timeline" id="drift-timeline">
+                <!-- Timeline drift items populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab Panel 3: Ingestion Pipeline Freshness & Lineage Impact -->
+          <div class="detail-sub-panel hide" id="panel-freshness">
+            <div class="freshness-dashboard">
+              <div class="freshness-grid">
+                <div class="freshness-card">
+                  <div class="card-label">DATA FRESHNESS</div>
+                  <div class="card-val text-green" id="freshness-status">🟢 FRESH / SLA MET</div>
+                </div>
+                <div class="freshness-card">
+                  <div class="card-label">LAST REFRESHED</div>
+                  <div class="card-val" id="freshness-last-run">42 mins ago</div>
+                </div>
+                <div class="freshness-card">
+                  <div class="card-label">SLA RUN HEALTH</div>
+                  <div class="card-val text-green" id="freshness-sla-health">100% SUCCESS</div>
+                </div>
+              </div>
+              <div class="lineage-impact-box">
+                <div class="impact-header-title text-orange">⚠️ DOWNSTREAM LINEAGE IMPACT SUMMARY</div>
+                <div class="impact-header-desc">Modifying columns in this table will trigger breaking changes in the downstream assets listed below:</div>
+                <ul class="impact-list" id="lineage-impact-list">
+                  <!-- Downstream assets populated dynamically -->
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions Deck for selected table -->
+          <div class="action-buttons-deck">
+            <button id="btn-validate-dq" class="btn-warning">🛡️ RUN DATA QUALITY INSPECT</button>
+            <button id="btn-auto-tag" class="btn-success">🏷️ SYNC PII TAGS TO OPENMETADATA</button>
+          </div>
+
+          <!-- Boilerplate Code Snippet Drawer -->
+          <div class="code-gen-drawer hide" id="code-gen-drawer">
+            <div class="drawer-header">
+              <span class="drawer-title">💻 AUTOMATED SDK & SQL CO-PILOT</span>
+              <span class="close-drawer" id="close-code-drawer">✖</span>
+            </div>
+            <div class="drawer-tabs">
+              <button class="drawer-tab-btn active" id="code-tab-python">Python (Pandas)</button>
+              <button class="drawer-tab-btn" id="code-tab-sql">SQL Template</button>
+              <button class="drawer-tab-btn" id="code-tab-prisma">Node.js (Prisma)</button>
+            </div>
+            <div class="drawer-code-wrapper">
+              <pre><code id="code-output-block"># Code snippets compiled dynamically</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Panel: Scroll Console Telemetry Logs -->
+    <section class="panel terminal-panel">
+      <div class="panel-header">
+        <h2>📟 REAL-TIME PROXY SERVER SYSTEM LOGS</h2>
+        <button id="clear-terminal" class="btn-sm">CLEAR BUFFER</button>
+      </div>
+      <div class="panel-content terminal-content" id="terminal-content">
+        <div class="log-line text-green">[INIT] System ready. Antigravity telemetry console online.</div>
+        <div class="log-line text-dim">[NOTICE] Click [SETTINGS] in top right to configure your OpenMetadata host and API credentials.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings Configuration Modal -->
+  <div class="modal-overlay hide" id="settings-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>🔌 OpenMetadata Connection Setup</h2>
+        <span class="close-modal" id="close-settings">✖</span>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="input-host">OpenMetadata Host Address</label>
+          <input type="text" id="input-host" placeholder="http://localhost:8585" value="http://localhost:8585">
+        </div>
+        <div class="form-group">
+          <label for="input-token">JWT Authorization Token</label>
+          <textarea id="input-token" placeholder="Bearer jwt_token... (leave empty if not required)"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="input-gemini">Gemini API Key (for AI Semantic Search)</label>
+          <input type="password" id="input-gemini" placeholder="AIzaSy... (Saved locally in browser storage only)">
+        </div>
+        <p class="text-dim text-xs">
+          Settings are saved securely in your browser's LocalStorage and will override `.env` values for this session.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button id="save-settings" class="btn-success">CONNECT & SAVE</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

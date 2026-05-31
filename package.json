@@ -1,0 +1,19 @@
+{
+  "name": "real-openmetadata-agent-ui",
+  "version": "1.0.0",
+  "description": "An interactive pixel-art Operator Console connected in real-time to your OpenMetadata instance.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "author": "Antigravity",
+  "license": "MIT"
+}
