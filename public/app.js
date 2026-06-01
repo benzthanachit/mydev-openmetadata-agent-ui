@@ -887,19 +887,27 @@ async function executeAiRecommendation() {
     SoundFX.ingest();
     
     try {
-      // Compress tables payload to stay below Express body parser limits
+      // Compress tables payload recursively to retain nested columns
+      const mapColumnRecursive = (c) => {
+        const mapped = {
+          name: c.name || '',
+          dataType: c.dataType || '',
+          description: c.description || '',
+          tags: (c.tags || []).map(tag => typeof tag === 'string' ? tag : tag.tagFQN || '')
+        };
+        if (c.children && c.children.length > 0) {
+          mapped.children = c.children.map(mapColumnRecursive);
+        }
+        return mapped;
+      };
+
       const compressedTables = state.searchResultsList.map(t => ({
         name: t.name || '',
         displayName: t.displayName || '',
         fullyQualifiedName: t.fullyQualifiedName || '',
         description: t.description || '',
         entityType: t.entityType || 'table',
-        columns: (t.columns || []).map(c => ({
-          name: c.name || '',
-          dataType: c.dataType || '',
-          description: c.description || '',
-          tags: (c.tags || []).map(tag => typeof tag === 'string' ? tag : tag.tagFQN || '')
-        }))
+        columns: (t.columns || []).map(mapColumnRecursive)
       }));
 
       // Direct call to proxy backend, which handles SSL bypass and api routing

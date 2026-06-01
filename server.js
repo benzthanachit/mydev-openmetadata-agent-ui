@@ -237,7 +237,13 @@ Respond with ONLY a comma-separated list of the corrected English search terms, 
     // This protects against Gemini "over-correcting" terms that are already correct in the database (e.g., 'factorder' -> 'fact_order')
     const allKeywords = [...new Set([...rawKeywords, ...parsedKeywords])];
     
-    if (allKeywords.length > 0) {
+    // Check if the query is an analytical/global question asking about the whole catalog
+    const isGlobalQuery = /มากที่สุด|ลึกที่สุด|ทั้งหมด|อันดับ|สูงสุด|all|deepest|most|top|maximum/i.test(query);
+
+    if (isGlobalQuery) {
+      correctedQuery = '*';
+      console.log(`[AI] Global/Analytical query detected. Searching all tables using wildcard: "${correctedQuery}"`);
+    } else if (allKeywords.length > 0) {
       // 1. Filter out extremely common column keywords to focus search on TABLE name keywords!
       // This prevents "status", "id", or "name" from matching 100 tables and pushing the actual target table out of search hits.
       const commonColumnNames = new Set(['status', 'id', 'name', 'type', 'created_at', 'updated_at', 'created_by', 'updated_by', 'value', 'val', 'key', 'date', 'time', 'desc', 'description', 'field', 'column', 'table']);
@@ -256,7 +262,7 @@ Respond with ONLY a comma-separated list of the corrected English search terms, 
 
     const searchUrl = new URL(`${host}/api/v1/search/query`);
     searchUrl.searchParams.append('q', correctedQuery);
-    searchUrl.searchParams.append('size', 8);
+    searchUrl.searchParams.append('size', 50); // Increased from 8 to 50 for global schema discovery
     searchUrl.searchParams.append('index', 'table_search_index');
 
     let searchRes = await fetch(searchUrl.toString(), {
@@ -281,7 +287,7 @@ Respond with ONLY a comma-separated list of the corrected English search terms, 
         const fallbackQuery = fallbackList.map(kw => `(${kw} OR ${kw}*)`).join(' OR ');
         const fallbackUrl = new URL(`${host}/api/v1/search/query`);
         fallbackUrl.searchParams.append('q', fallbackQuery);
-        fallbackUrl.searchParams.append('size', 8);
+        fallbackUrl.searchParams.append('size', 50); // Increased from 8 to 50
         fallbackUrl.searchParams.append('index', 'table_search_index');
 
         const fallbackRes = await fetch(fallbackUrl.toString(), {
@@ -295,6 +301,20 @@ Respond with ONLY a comma-separated list of the corrected English search terms, 
         }
       }
     }
+
+      const mapColumnRecursive = (c) => {
+        const mapped = {
+          name: c.name || '',
+          dataType: c.dataType || '',
+          description: c.description || '',
+          tags: (c.tags || []).map(tag => typeof tag === 'string' ? tag : tag.tagFQN || tag)
+        };
+        if (c.children && c.children.length > 0) {
+          mapped.children = c.children.map(mapColumnRecursive);
+        }
+        return mapped;
+      };
+
       const backgroundTables = hits.map(hit => {
         const source = hit._source || {};
         return {
@@ -302,12 +322,7 @@ Respond with ONLY a comma-separated list of the corrected English search terms, 
           displayName: source.displayName || source.name,
           fullyQualifiedName: source.fullyQualifiedName,
           description: source.description || '',
-          columns: (source.columns || []).map(c => ({
-            name: c.name,
-            dataType: c.dataType,
-            description: c.description || '',
-            tags: (c.tags || []).map(tag => tag.tagFQN || tag)
-          }))
+          columns: (source.columns || []).map(mapColumnRecursive)
         };
       });
       // Combine background tables and frontend tables, unique by fullyQualifiedName
